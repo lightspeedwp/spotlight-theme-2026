@@ -21,24 +21,9 @@
 	display: none;
 }
 
+/* The 3/2 ratio comes from the block's aspectRatio attribute (article-header.php). */
 .article-header__featured-image img {
-	height: 34.375rem;
 	border-radius: var(--wp--preset--border-radius--300);
-	object-fit: cover;
-	width: 100%;
-}
-
-/*
- * No mobile/tablet frame in Figma for this section — a 550px-tall image
- * makes no sense on a narrow viewport, so this switches to a fluid 3/2
- * aspect-ratio (already used elsewhere in the theme, e.g. story-card)
- * instead of guessing a second fixed height.
- */
-@media (max-width: 782px) {
-	.article-header__featured-image img {
-		height: auto;
-		aspect-ratio: 3/2;
-	}
 }
 
 /*
