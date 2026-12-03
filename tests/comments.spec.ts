@@ -31,6 +31,28 @@ test.describe('Article: comments (ZEN-72)', () => {
 		await expect(page.locator(`${section} .comment-reply-link`).first()).toBeVisible();
 	});
 
+	test('ZEN-72: lists inside a comment keep normal list styling (PR #32 review)', async ({ page }) => {
+		await go(page, URLS.articleWithComments);
+		const styles = await page.evaluate((selector) => {
+			const content = document.querySelector(`${selector} .wp-block-comment-content`)!;
+			const list = document.createElement('ol');
+			list.innerHTML = '<li id="pw-content-li">First<ol><li>Nested</li></ol></li>';
+			content.appendChild(list);
+			const li = getComputedStyle(document.getElementById('pw-content-li')!);
+			const nested = getComputedStyle(list.querySelector('li > ol')!);
+			return {
+				liBorder: li.borderBottomStyle,
+				listStyle: getComputedStyle(list).listStyleType,
+				nestedBorder: nested.borderLeftStyle,
+				nestedListStyle: nested.listStyleType,
+			};
+		}, section);
+		expect(styles.liBorder).toBe('none');
+		expect(styles.listStyle).toBe('decimal');
+		expect(styles.nestedBorder).toBe('none');
+		expect(styles.nestedListStyle).toBe('decimal');
+	});
+
 	test('ZEN-72: comment date and text match the article header date and body', async ({ page }) => {
 		await go(page, URLS.articleWithComments);
 		const date = page.locator(`${section} .wp-block-comment-date`).first();

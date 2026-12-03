@@ -9,29 +9,42 @@
 	padding-top: var(--wp--preset--spacing--30);
 }
 
-/* Block comment-template nests replies in a plain <ol> inside the parent <li>. */
+/*
+ * Block comment-template nests replies in a plain <ol> directly inside the
+ * parent li.comment. Rules target only those comment nodes, so lists an
+ * administrator writes inside a comment keep their normal styling.
+ */
 .article-comments__list,
-.article-comments__list li > ol {
+.article-comments__list li.comment > ol {
 	list-style: none;
 	margin: 0;
 	padding: 0;
 }
 
-.article-comments__list li {
+.article-comments__list li.comment {
 	padding-block: var(--wp--preset--spacing--30);
 	border-bottom: 1px solid var(--wp--preset--color--neutral-300);
 }
 
 /* Replies sit indented under their parent, marked by a left rule. */
-.article-comments__list li > ol {
+.article-comments__list li.comment > ol {
 	margin-top: var(--wp--preset--spacing--30);
 	padding-left: var(--wp--preset--spacing--30);
 	border-left: 2px solid var(--wp--preset--color--neutral-300);
 }
 
-.article-comments__list li > ol > li:last-child {
+.article-comments__list li.comment > ol > li.comment:last-child {
 	border-bottom: 0;
 	padding-bottom: 0;
+}
+
+/* Core's comment-template CSS strips every <ol> inside comments; restore lists written in a comment. */
+.article-comments .wp-block-comment-content ol {
+	list-style: decimal;
+}
+
+.article-comments .wp-block-comment-content ul {
+	list-style: disc;
 }
 
 .article-comments__item .wp-block-comment-content p {
