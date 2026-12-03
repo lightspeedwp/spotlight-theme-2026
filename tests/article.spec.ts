@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { expectElementScreenshot, go, skipUnlessLocal, URLS } from './fixtures';
 
 const content = '.wp-block-post-content';
@@ -92,6 +92,48 @@ test.describe('Article: header meta row', () => {
 	test('BugHerd #32 / LS-4649: article meta row visual baseline [pending deploy on staging]', async ({ page }) => {
 		await go(page, URLS.article);
 		await expectElementScreenshot(page, page.locator('.article-header__meta'), 'article-header-meta');
+	});
+});
+
+test.describe('Article: featured image', () => {
+	const image = '.article-header__featured-image img';
+
+	/** Same fixed 3:2 frame as the story cards: full width, cover, rounded corners. */
+	async function expectThreeByTwo(page: Page) {
+		const img = page.locator(image);
+		await expect(img).toBeVisible();
+		const box = await img.evaluate((el: HTMLImageElement) => ({
+			width: el.clientWidth,
+			height: el.clientHeight,
+			parentWidth: el.parentElement!.clientWidth,
+			fit: getComputedStyle(el).objectFit,
+			radius: getComputedStyle(el).borderTopLeftRadius,
+		}));
+		expect(box.width).toBe(box.parentWidth);
+		expect(Math.abs(box.width / box.height - 1.5)).toBeLessThan(0.01);
+		expect(box.fit).toBe('cover');
+		expect(box.radius).not.toBe('0px');
+	}
+
+	for (const [name, path] of [
+		['a 4:3 image (client example)', URLS.articleLandscapeImage],
+		['the reference article', URLS.article],
+	] as const) {
+		test(`LS-4816: desktop header image is a full-width 3:2 frame on ${name}`, async ({ page }) => {
+			await go(page, path);
+			await expectThreeByTwo(page);
+		});
+
+		test(`LS-4816: mobile header image is a full-width 3:2 frame on ${name}`, async ({ page }) => {
+			await page.setViewportSize({ width: 390, height: 844 });
+			await go(page, path);
+			await expectThreeByTwo(page);
+		});
+	}
+
+	test('LS-4816: article header image visual baseline', async ({ page }) => {
+		await go(page, URLS.articleLandscapeImage);
+		await expectElementScreenshot(page, page.locator('.article-header__media'), 'article-header-image');
 	});
 });
 

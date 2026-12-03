@@ -12,6 +12,10 @@ export const URLS = {
 	articleWithQuotes: '/?p=33875',
 	/** Post ID 33791: article type "Comment & Analysis". */
 	articleCommentAnalysis: '/?p=33791',
+	/** Client's cropped-image example (ZEN-64): 4:3 featured image, in every environment. */
+	articleLandscapeImage: '/2026/06/08/abba-mallum-the-nigerian-oncologist-helping-to-fight-cancer-in-kzn-and-across-africa/',
+	/** Post ID 5982: 17 approved comments, 3 of them threaded replies (ZEN-72). */
+	articleWithComments: '/2017/12/17/state-prep-access-sa/',
 	/** Local database only: no article type, and a blockquote with a <cite>. */
 	localOnlyNoTypeArticle: '/2026/08/11/test/',
 } as const;

@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `patterns/comments.php` and `assets/css/comments.css` — article comments are back (ZEN-72; they were left out of the redesign in LS-1728). Built with `core/comments`: a "Comments (N)" heading, approved comments oldest first with threaded replies, and the reply form, placed after the article navigation in `templates/single.html` (before "Recent stories", agreed with Zared). No Figma frame exists, so dates and text reuse the article header date and body styles, and form fields reuse the newsletter field style. A `render_block_core/comments-title` filter in `functions.php` prints the heading as "Comments (17)", since the core block can only print "17 responses". Two more filters title the form "Leave a comment" ("Reply to %s" when replying) and drop the Website field, and the submit button reuses the Republish article button values without its icon.
+- `tests/comments.spec.ts` — eight specs for ZEN-72 (placement, heading, threading, styles, required fields, empty state, mobile overflow) plus a reply form screenshot baseline.
+
 - `templates/page-special-projects.html` — the Special Projects landing page (LS-4717): the same layout as the category archives, listing every post that carries a Special Project label, with all projects as filters. It needs a Page with the slug `special-projects`. The home "Read more" button in the Special Projects section now points to it instead of `/special-investigations/`.
 - `parts/header.html` and `parts/footer.html` now carry their menu links inline instead of a `ref` to a Navigation menu post, so the menus no longer depend on environment-specific IDs. The links are copied from staging's "Pages" and "Footer" menus, with the Special Projects items normalised to plain links.
 - Removed the Access to Medicines tile from `patterns/topic-band.php` and `patterns/topic-band-compact.php`, its icon, and its ID from the topic filters in `archive.html` and `home.html`; the category is being merged into Healthcare System (LS-4717).
@@ -52,6 +55,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GitHub Spec Kit (`/speckit-*`) as the repo's active spec-driven workflow: `.specify/` (config, templates, `memory/constitution.md` ratified v1.0.1 from `AGENTS.md`) plus Claude Code and GitHub Copilot skills (`.claude/skills/speckit-*/`, `.github/skills/speckit-*/`). `AGENTS.md` documents the new workflow and folder conventions (see LS-4126).
 
 ### Changed
+
+- The article header image now uses a fixed 3:2 frame on all screen sizes, the same as the story cards, instead of a fixed 550px height on desktop (client request on ZEN-64, LS-4816). It is set with the featured image block's own `aspectRatio` attribute in `patterns/article-header.php`; a 3:2 upload shows uncropped in both places. `tests/article.spec.ts` covers the frame on desktop and mobile, with a new screenshot baseline.
+- The "Republish article" button (`assets/css/republish-notice.css`) now uses the theme font (Source Sans 3) and line height; it was rendering in the browser's default Arial because a `<button>` doesn't inherit the page font.
+- Regenerated two screenshot baselines that were 1px off on the local environment with identical content (`article-header-meta`, `home-dashboard-promo-cards`).
 
 - `parts/footer.html` — the footer's four links are now a real `<!-- wp:navigation {"ref":34013} /-->` block (the new "Footer" menu) instead of plain `wp:paragraph`/`<a>` markup, matching the header nav's typography (`fontSize:"300"`, `fontWeight:"500"`). Removed the now-redundant per-instance `elements.link`/`:hover` override on the wrapping group — the new `theme.json` `core/navigation` rule covers it globally.
 - `parts/header.html` — the utility-links group (newsletter/republish links) now lays out with `verticalAlignment:"center"` on a vertical flex orientation, matching the design's centered stack.

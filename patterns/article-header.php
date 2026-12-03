@@ -33,9 +33,9 @@
  * post-featured-image's own border support being unavailable as an
  * attribute (see story-card-editorial.php).
  *
- * Featured image height is fixed on desktop (34.375rem) but switches to
- * a 3/2 aspect-ratio below 782px instead of a second fixed number, since
- * Figma has no mobile frame for this section.
+ * Featured image uses the same fixed 3/2 ratio as the story cards
+ * (block aspectRatio attribute), so a 3:2 upload shows uncropped in both
+ * places. Client request on ZEN-64, replacing Figma's 550px height.
  *
  * Image caption comes from the attachment's own Caption field, not alt
  * text (alt is accessibility-only, not editorial copy) — appended via
@@ -79,7 +79,7 @@
 
 	<!-- wp:group {"className":"article-header__media","style":{"spacing":{"blockGap":"var:preset|spacing|10","margin":{"top":"var:preset|spacing|40"}}},"layout":{"type":"default"}} -->
 	<div class="wp-block-group article-header__media" style="margin-top:var(--wp--preset--spacing--40)">
-		<!-- wp:post-featured-image {"className":"article-header__featured-image","isLink":false,"scale":"cover"} /-->
+		<!-- wp:post-featured-image {"className":"article-header__featured-image","isLink":false,"aspectRatio":"3/2","scale":"cover"} /-->
 	</div>
 	<!-- /wp:group -->
 </div>

@@ -489,6 +489,67 @@ function spotlight_theme_2026_suppress_inline_republish_block() {
 add_filter( 'render_block_cc/post-republisher', 'spotlight_theme_2026_suppress_inline_republish_block' );
 
 /**
+ * Shows the comments heading as "Comments (17)" (agreed with Zared, ZEN-72).
+ *
+ * core/comments-title can only print "17 responses", so this swaps the
+ * heading text and keeps the block's tag, classes and styles. The block
+ * already renders nothing when a post has no comments.
+ *
+ * @param string $block_content Rendered block HTML.
+ * @return string
+ */
+function spotlight_theme_2026_comments_title_with_count( $block_content ) {
+	if ( '' === trim( $block_content ) ) {
+		return $block_content;
+	}
+
+	$title = sprintf(
+		/* translators: %s: Number of approved comments. */
+		__( 'Comments (%s)', 'spotlight-theme-2026' ),
+		number_format_i18n( get_comments_number() )
+	);
+
+	return preg_replace_callback(
+		'#(<h[1-6][^>]*>).*?(</h[1-6]>)#s',
+		static function ( $matches ) use ( $title ) {
+			return $matches[1] . esc_html( $title ) . $matches[2];
+		},
+		$block_content,
+		1
+	);
+}
+add_filter( 'render_block_core/comments-title', 'spotlight_theme_2026_comments_title_with_count' );
+
+/**
+ * Comment form wording (ZEN-72): "Leave a comment" / "Reply to %s".
+ *
+ * @param array $defaults comment_form() defaults.
+ * @return array
+ */
+function spotlight_theme_2026_comment_form_titles( $defaults ) {
+	$defaults['title_reply'] = __( 'Leave a comment', 'spotlight-theme-2026' );
+	/* translators: %s: Name of the comment author being replied to. */
+	$defaults['title_reply_to'] = __( 'Reply to %s', 'spotlight-theme-2026' );
+
+	return $defaults;
+}
+add_filter( 'comment_form_defaults', 'spotlight_theme_2026_comment_form_titles' );
+
+/**
+ * Drops the Website field from the comment form (ZEN-72): it adds nothing
+ * on a news site and is the field spam bots fill with links.
+ *
+ * @param array $fields Default comment form fields.
+ * @return array
+ */
+function spotlight_theme_2026_remove_comment_url_field( $fields ) {
+	unset( $fields['url'] );
+
+	return $fields;
+}
+add_filter( 'comment_form_default_fields', 'spotlight_theme_2026_remove_comment_url_field' );
+
+/**
  * Collapses a card's category list down to its Yoast Primary Category.
  *
  * The core/post-terms block always renders every category assigned to a
@@ -857,6 +918,13 @@ function spotlight_theme_2026_enqueue_assets() {
 		get_theme_file_uri( 'assets/css/article-header.css' ),
 		array(),
 		spotlight_theme_2026_asset_version( 'assets/css/article-header.css' )
+	);
+
+	wp_enqueue_style(
+		'spotlight-theme-2026-comments',
+		get_theme_file_uri( 'assets/css/comments.css' ),
+		array(),
+		spotlight_theme_2026_asset_version( 'assets/css/comments.css' )
 	);
 
 	wp_enqueue_style(
