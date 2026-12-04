@@ -44,3 +44,6 @@ CLAUDE.md export-ignore
 composer.json export-ignore
 package.json export-ignore
 theme-utils.mjs export-ignore
+
+# Development tooling: keep out of release archives
+bin/ export-ignore

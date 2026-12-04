@@ -9,6 +9,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [1.0.3] - 2026-12-04
+
+### Fixed
+
+- `composer run lint:php` failed with a parse error on every Linux CI run because the shell expanded `$it` inside the double-quoted inline script. The lint now lives in `bin/lint-php.php` and the `lint:php` script calls it, so the PHP Code Quality check can pass.
+- `composer run phpcs`, the step after the lint in the PHP Code Quality check, failed on existing code: `patterns/newsletter-signup-compact.php` used double quotes for a plain string, and the two `query_loop_block_query_vars` callbacks in `functions.php` raised unused-parameter and `tax_query` warnings that are intended and now annotated with the reason. `bin/` (development tooling) is excluded from the sniff, refuses to run outside the command line and is `export-ignore`d in `.gitattributes`.
+- `package.json` and `package-lock.json` were still at version 1.0.0; they now match the theme version, so the release version gate agrees across `style.css`, `readme.txt`, `package.json` and this changelog.
+
+---
+
+## [1.0.2] - 2026-12-04
+
+### Fixed
+
+- The CC Post Republisher modal script no longer loads the block-editor script stack (about sixty scripts) on every public page, which also stops the `401 rest_not_logged_in` error on `/wp-json/wp/v2/users/me` in the console of every page load (ZEN-76). `functions.php` removes the plugin's unneeded `wp-blocks`, `wp-element` and `wp-editor` dependencies from the modal script; the republish button and modal are unchanged. The 1.0.2 tag was not deployed on its own because the release gates (CI, changelog and version agreement) were not yet satisfied; 1.0.3 carries it to production.
+
+---
+
+## [1.0.1] - 2026-11-11
+
+
 ### Added
 
 - `patterns/comments.php` and `assets/css/comments.css` — article comments are back (ZEN-72; they were left out of the redesign in LS-1728). Built with `core/comments`: a "Comments (N)" heading, approved comments oldest first with threaded replies, and the reply form, placed after the article navigation in `templates/single.html` (before "Recent stories", agreed with Zared). No Figma frame exists, so dates and text reuse the article header date and body styles, and form fields reuse the newsletter field style. A `render_block_core/comments-title` filter in `functions.php` prints the heading as "Comments (17)", since the core block can only print "17 responses". Two more filters title the form "Leave a comment" ("Reply to %s" when replying) and drop the Website field, and the submit button reuses the Republish article button values without its icon.
@@ -59,7 +82,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The article header image now uses a fixed 3:2 frame on all screen sizes, the same as the story cards, instead of a fixed 550px height on desktop (client request on ZEN-64, LS-4816). It is set with the featured image block's own `aspectRatio` attribute in `patterns/article-header.php`; a 3:2 upload shows uncropped in both places. `tests/article.spec.ts` covers the frame on desktop and mobile, with a new screenshot baseline.
 - The "Republish article" button (`assets/css/republish-notice.css`) now uses the theme font (Source Sans 3) and line height; it was rendering in the browser's default Arial because a `<button>` doesn't inherit the page font.
 - Regenerated two screenshot baselines that were 1px off on the local environment with identical content (`article-header-meta`, `home-dashboard-promo-cards`).
-- Theme version 1.0.2 (`style.css`, `readme.txt` Stable tag, `package.json`). WordPress caches the theme's pattern list until the version changes, so without the bump a deployed site never registers new pattern files such as `patterns/comments.php` (found on staging after PR #32).
+- Theme version bumped for develop's comments work (superseded by 1.0.3 on `main`). WordPress caches the theme's pattern list until the version changes, so without the bump a deployed site never registers new pattern files such as `patterns/comments.php` (found on staging after PR #32).
 
 - `parts/footer.html` — the footer's four links are now a real `<!-- wp:navigation {"ref":34013} /-->` block (the new "Footer" menu) instead of plain `wp:paragraph`/`<a>` markup, matching the header nav's typography (`fontSize:"300"`, `fontWeight:"500"`). Removed the now-redundant per-instance `elements.link`/`:hover` override on the wrapping group — the new `theme.json` `core/navigation` rule covers it globally.
 - `parts/header.html` — the utility-links group (newsletter/republish links) now lays out with `verticalAlignment:"center"` on a vertical flex orientation, matching the design's centered stack.
