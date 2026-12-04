@@ -489,6 +489,37 @@ function spotlight_theme_2026_suppress_inline_republish_block() {
 add_filter( 'render_block_cc/post-republisher', 'spotlight_theme_2026_suppress_inline_republish_block' );
 
 /**
+ * Stops the CC Post Republisher modal script from pulling the block-editor
+ * script stack onto every public page (ZEN-76).
+ *
+ * The plugin registers `cc-post-republisher-modal` with `wp-blocks`,
+ * `wp-element` and `wp-editor` as dependencies and enqueues it on `init`, so
+ * on the front end WordPress prints about sixty editor scripts (block-editor,
+ * components, core-data, api-fetch and others). core-data then requests
+ * `/wp/v2/users/me?context=edit`, which answers 401 `rest_not_logged_in` for
+ * every anonymous visitor. The modal script itself only uses jQuery, so the
+ * editor dependencies are dropped here; any other dependency the plugin adds
+ * later is left alone. Dependencies are resolved at print time, so changing
+ * them on `wp_enqueue_scripts` is early enough.
+ */
+function spotlight_theme_2026_slim_republisher_modal_deps() {
+	$scripts = wp_scripts();
+	$handle  = 'cc-post-republisher-modal';
+
+	if ( ! isset( $scripts->registered[ $handle ] ) ) {
+		return;
+	}
+
+	$scripts->registered[ $handle ]->deps = array_values(
+		array_diff(
+			$scripts->registered[ $handle ]->deps,
+			array( 'wp-blocks', 'wp-element', 'wp-editor' )
+		)
+	);
+}
+add_action( 'wp_enqueue_scripts', 'spotlight_theme_2026_slim_republisher_modal_deps', 100 );
+
+/**
  * Collapses a card's category list down to its Yoast Primary Category.
  *
  * The core/post-terms block always renders every category assigned to a

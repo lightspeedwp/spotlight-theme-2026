@@ -88,6 +88,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The CC Post Republisher modal script no longer loads the block-editor script stack (about sixty scripts) on every public page, which also stops the `401 rest_not_logged_in` error on `/wp-json/wp/v2/users/me` in the console of every page load (ZEN-76). `functions.php` removes the plugin's unneeded `wp-blocks`, `wp-element` and `wp-editor` dependencies from the modal script; the republish button and modal are unchanged.
 - `hero-lead-story.php`'s author name had no colour set, rendering black instead of the `neutral-600` used on every other story card (BugHerd #18).
 - Legacy `[caption]` shortcode text (`.wp-caption-text`) had no theme styling; now matches the featured-image caption's look (BugHerd #28).
 - TablePress table-name headings inherited the theme's global `h2` size (40px) instead of reading as an in-article cross-head (BugHerd #31).
