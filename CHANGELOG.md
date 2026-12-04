@@ -119,6 +119,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `composer run lint:php` failed with a parse error on every Linux CI run because the shell expanded `$it` inside the double-quoted inline script. The lint now lives in `bin/lint-php.php` and the `lint:php` script calls it, so the PHP Code Quality check can pass.
+- `composer run phpcs`, the step after the lint in the PHP Code Quality check, failed on existing code: `patterns/newsletter-signup-compact.php` used double quotes for a plain string, and the two `query_loop_block_query_vars` callbacks in `functions.php` raised unused-parameter and `tax_query` warnings that are intended and now annotated with the reason. `bin/` (development tooling) is excluded from the sniff, refuses to run outside the command line and is `export-ignore`d in `.gitattributes`.
 - `package.json` and `package-lock.json` were still at version 1.0.0; they now match the theme version, so the release version gate agrees across `style.css`, `readme.txt`, `package.json` and this changelog.
 
 ---

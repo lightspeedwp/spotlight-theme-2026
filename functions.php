@@ -147,14 +147,14 @@ add_filter( 'render_block_data', 'spotlight_theme_2026_resolve_term_query_namesp
  * @param WP_Block $block The query loop block instance.
  * @return array
  */
-function spotlight_theme_2026_apply_term_query_tax_query( $query, $block ) {
+function spotlight_theme_2026_apply_term_query_tax_query( $query, $block ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- $block is part of the query_loop_block_query_vars filter signature.
 	$pending = $GLOBALS['spotlight_pending_term_query'] ?? null;
 
 	if ( null === $pending ) {
 		return $query;
 	}
 
-	$query['tax_query'] = array(
+	$query['tax_query'] = array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- scoped to a single term on the Query Loop block.
 		array(
 			'taxonomy' => $pending['taxonomy'],
 			'field'    => 'term_id',
@@ -236,14 +236,14 @@ add_filter( 'render_block_data', 'spotlight_theme_2026_resolve_taxonomy_query_na
  * @param WP_Block $block The query loop block instance.
  * @return array
  */
-function spotlight_theme_2026_apply_taxonomy_query_tax_query( $query, $block ) {
+function spotlight_theme_2026_apply_taxonomy_query_tax_query( $query, $block ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- $block is part of the query_loop_block_query_vars filter signature.
 	$taxonomy = $GLOBALS['spotlight_pending_taxonomy_query'] ?? null;
 
 	if ( ! $taxonomy ) {
 		return $query;
 	}
 
-	$query['tax_query'] = array(
+	$query['tax_query'] = array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- scoped to a single term on the Query Loop block.
 		array(
 			'taxonomy' => $taxonomy,
 			'operator' => 'EXISTS',

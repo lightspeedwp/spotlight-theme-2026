@@ -20,7 +20,7 @@
 		}
 	},
 	"scripts": {
-		"phpcs": "phpcs --standard=WordPress --extensions=php --ignore=vendor/,node_modules/ .",
+		"phpcs": "phpcs --standard=WordPress --extensions=php --ignore=vendor/,node_modules/,bin/ .",
 		"phpcbf": "phpcbf --standard=WordPress --extensions=php --ignore=vendor/,node_modules/ .",
 		"lint:php": "@php bin/lint-php.php"
 	},
