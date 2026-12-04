@@ -147,14 +147,14 @@ add_filter( 'render_block_data', 'spotlight_theme_2026_resolve_term_query_namesp
  * @param WP_Block $block The query loop block instance.
  * @return array
  */
-function spotlight_theme_2026_apply_term_query_tax_query( $query, $block ) {
+function spotlight_theme_2026_apply_term_query_tax_query( $query, $block ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- $block is part of the query_loop_block_query_vars filter signature.
 	$pending = $GLOBALS['spotlight_pending_term_query'] ?? null;
 
 	if ( null === $pending ) {
 		return $query;
 	}
 
-	$query['tax_query'] = array(
+	$query['tax_query'] = array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- scoped to a single term on the Query Loop block.
 		array(
 			'taxonomy' => $pending['taxonomy'],
 			'field'    => 'term_id',
@@ -236,14 +236,14 @@ add_filter( 'render_block_data', 'spotlight_theme_2026_resolve_taxonomy_query_na
  * @param WP_Block $block The query loop block instance.
  * @return array
  */
-function spotlight_theme_2026_apply_taxonomy_query_tax_query( $query, $block ) {
+function spotlight_theme_2026_apply_taxonomy_query_tax_query( $query, $block ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- $block is part of the query_loop_block_query_vars filter signature.
 	$taxonomy = $GLOBALS['spotlight_pending_taxonomy_query'] ?? null;
 
 	if ( ! $taxonomy ) {
 		return $query;
 	}
 
-	$query['tax_query'] = array(
+	$query['tax_query'] = array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- matches posts that have any term in the queued taxonomy (EXISTS); only runs for the query block that opted in via its namespace.
 		array(
 			'taxonomy' => $taxonomy,
 			'operator' => 'EXISTS',
@@ -491,7 +491,7 @@ add_filter( 'render_block_cc/post-republisher', 'spotlight_theme_2026_suppress_i
 /**
  * Shows the comments heading as "Comments (17)" (agreed with Zared, ZEN-72).
  *
- * core/comments-title can only print "17 responses", so this swaps the
+ * The core comments title block can only print "17 responses", so this swaps the
  * heading text and keeps the block's tag, classes and styles. The block
  * already renders nothing when a post has no comments.
  *
@@ -548,6 +548,37 @@ function spotlight_theme_2026_remove_comment_url_field( $fields ) {
 	return $fields;
 }
 add_filter( 'comment_form_default_fields', 'spotlight_theme_2026_remove_comment_url_field' );
+
+/**
+ * Stops the CC Post Republisher modal script from pulling the block-editor
+ * script stack onto every public page (ZEN-76).
+ *
+ * The plugin registers `cc-post-republisher-modal` with `wp-blocks`,
+ * `wp-element` and `wp-editor` as dependencies and enqueues it on `init`, so
+ * on the front end WordPress prints about sixty editor scripts (block-editor,
+ * components, core-data, api-fetch and others). core-data then requests
+ * `/wp/v2/users/me?context=edit`, which answers 401 `rest_not_logged_in` for
+ * every anonymous visitor. The modal script itself only uses jQuery, so the
+ * editor dependencies are dropped here; any other dependency the plugin adds
+ * later is left alone. Dependencies are resolved at print time, so changing
+ * them on `wp_enqueue_scripts` is early enough.
+ */
+function spotlight_theme_2026_slim_republisher_modal_deps() {
+	$scripts = wp_scripts();
+	$handle  = 'cc-post-republisher-modal';
+
+	if ( ! isset( $scripts->registered[ $handle ] ) ) {
+		return;
+	}
+
+	$scripts->registered[ $handle ]->deps = array_values(
+		array_diff(
+			$scripts->registered[ $handle ]->deps,
+			array( 'wp-blocks', 'wp-element', 'wp-editor' )
+		)
+	);
+}
+add_action( 'wp_enqueue_scripts', 'spotlight_theme_2026_slim_republisher_modal_deps', 100 );
 
 /**
  * Collapses a card's category list down to its Yoast Primary Category.
