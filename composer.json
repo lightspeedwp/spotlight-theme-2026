@@ -21,7 +21,7 @@
 	},
 	"scripts": {
 		"phpcs": "phpcs --standard=WordPress --extensions=php --ignore=vendor/,node_modules/,bin/ .",
-		"phpcbf": "phpcbf --standard=WordPress --extensions=php --ignore=vendor/,node_modules/ .",
+		"phpcbf": "phpcbf --standard=WordPress --extensions=php --ignore=vendor/,node_modules/,bin/ .",
 		"lint:php": "@php bin/lint-php.php"
 	},
 	"minimum-stability": "stable",

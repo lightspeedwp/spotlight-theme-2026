@@ -9,6 +9,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [1.0.3] - 2026-12-04
+
+### Fixed
+
+- `composer run lint:php` failed with a parse error on every Linux CI run because the shell expanded `$it` inside the double-quoted inline script. The lint now lives in `bin/lint-php.php` and the `lint:php` script calls it, so the PHP Code Quality check can pass.
+- `composer run phpcs`, the step after the lint in the PHP Code Quality check, failed on existing code: `patterns/newsletter-signup-compact.php` used double quotes for a plain string, and the two `query_loop_block_query_vars` callbacks in `functions.php` raised unused-parameter and `tax_query` warnings that are intended and now annotated with the reason. `bin/` (development tooling) is excluded from the sniff, refuses to run outside the command line and is `export-ignore`d in `.gitattributes`.
+- `package.json` and `package-lock.json` were still at version 1.0.0; they now match the theme version, so the release version gate agrees across `style.css`, `readme.txt`, `package.json` and this changelog.
+
+---
+
+## [1.0.2] - 2026-12-04
+
+### Fixed
+
+- The CC Post Republisher modal script no longer loads the block-editor script stack (about sixty scripts) on every public page, which also stops the `401 rest_not_logged_in` error on `/wp-json/wp/v2/users/me` in the console of every page load (ZEN-76). `functions.php` removes the plugin's unneeded `wp-blocks`, `wp-element` and `wp-editor` dependencies from the modal script; the republish button and modal are unchanged. The 1.0.2 tag was not deployed on its own because the release gates (CI, changelog and version agreement) were not yet satisfied; 1.0.3 carries it to production.
+
+---
+
+## [1.0.1] - 2026-11-11
+
+
 ### Added
 
 - `templates/page-special-projects.html` — the Special Projects landing page (LS-4717): the same layout as the category archives, listing every post that carries a Special Project label, with all projects as filters. It needs a Page with the slug `special-projects`. The home "Read more" button in the Special Projects section now points to it instead of `/special-investigations/`.
@@ -111,24 +134,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FAIR certification badge image in `parts/footer.html`: added descriptive `alt` text (was empty) and changed the `<img src>` from an absolute `http://spotlight.local/...` URL to a domain-relative path, so it isn't tied to one hostname (CodeRabbit PR #8 review; see `docs/foundation-exceptions.md` for the remaining environment-portability caveat this can't fully solve).
 
 ### Security
-
----
-
-## [1.0.3] - 2026-12-04
-
-### Fixed
-
-- `composer run lint:php` failed with a parse error on every Linux CI run because the shell expanded `$it` inside the double-quoted inline script. The lint now lives in `bin/lint-php.php` and the `lint:php` script calls it, so the PHP Code Quality check can pass.
-- `composer run phpcs`, the step after the lint in the PHP Code Quality check, failed on existing code: `patterns/newsletter-signup-compact.php` used double quotes for a plain string, and the two `query_loop_block_query_vars` callbacks in `functions.php` raised unused-parameter and `tax_query` warnings that are intended and now annotated with the reason. `bin/` (development tooling) is excluded from the sniff, refuses to run outside the command line and is `export-ignore`d in `.gitattributes`.
-- `package.json` and `package-lock.json` were still at version 1.0.0; they now match the theme version, so the release version gate agrees across `style.css`, `readme.txt`, `package.json` and this changelog.
-
----
-
-## [1.0.2] - 2026-12-04
-
-### Fixed
-
-- The CC Post Republisher modal script no longer loads the block-editor script stack (about sixty scripts) on every public page, which also stops the `401 rest_not_logged_in` error on `/wp-json/wp/v2/users/me` in the console of every page load (ZEN-76). `functions.php` removes the plugin's unneeded `wp-blocks`, `wp-element` and `wp-editor` dependencies from the modal script; the republish button and modal are unchanged. The 1.0.2 tag was not deployed on its own because the release gates (CI, changelog and version agreement) were not yet satisfied; 1.0.3 carries it to production.
 
 ---
 

@@ -243,7 +243,7 @@ function spotlight_theme_2026_apply_taxonomy_query_tax_query( $query, $block ) {
 		return $query;
 	}
 
-	$query['tax_query'] = array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- scoped to a single term on the Query Loop block.
+	$query['tax_query'] = array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- matches posts that have any term in the queued taxonomy (EXISTS); only runs for the query block that opted in via its namespace.
 		array(
 			'taxonomy' => $taxonomy,
 			'operator' => 'EXISTS',
