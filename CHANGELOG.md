@@ -88,7 +88,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- The CC Post Republisher modal script no longer loads the block-editor script stack (about sixty scripts) on every public page, which also stops the `401 rest_not_logged_in` error on `/wp-json/wp/v2/users/me` in the console of every page load (ZEN-76). `functions.php` removes the plugin's unneeded `wp-blocks`, `wp-element` and `wp-editor` dependencies from the modal script; the republish button and modal are unchanged.
 - `hero-lead-story.php`'s author name had no colour set, rendering black instead of the `neutral-600` used on every other story card (BugHerd #18).
 - Legacy `[caption]` shortcode text (`.wp-caption-text`) had no theme styling; now matches the featured-image caption's look (BugHerd #28).
 - TablePress table-name headings inherited the theme's global `h2` size (40px) instead of reading as an in-article cross-head (BugHerd #31).
@@ -112,6 +111,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FAIR certification badge image in `parts/footer.html`: added descriptive `alt` text (was empty) and changed the `<img src>` from an absolute `http://spotlight.local/...` URL to a domain-relative path, so it isn't tied to one hostname (CodeRabbit PR #8 review; see `docs/foundation-exceptions.md` for the remaining environment-portability caveat this can't fully solve).
 
 ### Security
+
+---
+
+## [1.0.3] - 2026-12-04
+
+### Fixed
+
+- `composer run lint:php` failed with a parse error on every Linux CI run because the shell expanded `$it` inside the double-quoted inline script. The lint now lives in `bin/lint-php.php` and the `lint:php` script calls it, so the PHP Code Quality check can pass.
+- `package.json` and `package-lock.json` were still at version 1.0.0; they now match the theme version, so the release version gate agrees across `style.css`, `readme.txt`, `package.json` and this changelog.
+
+---
+
+## [1.0.2] - 2026-12-04
+
+### Fixed
+
+- The CC Post Republisher modal script no longer loads the block-editor script stack (about sixty scripts) on every public page, which also stops the `401 rest_not_logged_in` error on `/wp-json/wp/v2/users/me` in the console of every page load (ZEN-76). `functions.php` removes the plugin's unneeded `wp-blocks`, `wp-element` and `wp-editor` dependencies from the modal script; the republish button and modal are unchanged. The 1.0.2 tag was not deployed on its own because the release gates (CI, changelog and version agreement) were not yet satisfied; 1.0.3 carries it to production.
 
 ---
 

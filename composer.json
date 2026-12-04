@@ -22,7 +22,7 @@
 	"scripts": {
 		"phpcs": "phpcs --standard=WordPress --extensions=php --ignore=vendor/,node_modules/ .",
 		"phpcbf": "phpcbf --standard=WordPress --extensions=php --ignore=vendor/,node_modules/ .",
-		"lint:php": "@php -r \"$it=new RecursiveIteratorIterator(new RecursiveDirectoryIterator('.')); foreach($it as $f){ if($f->isDir()) continue; $p=$f->getPathname(); if(substr($p,-4)!=='.php') continue; if(strpos($p,DIRECTORY_SEPARATOR.'vendor'.DIRECTORY_SEPARATOR)!==false||strpos($p,DIRECTORY_SEPARATOR.'node_modules'.DIRECTORY_SEPARATOR)!==false) continue; passthru('\\\"'.PHP_BINARY.'\\\" -l '.escapeshellarg($p),$c); if($c!==0){exit($c);} } echo 'PHP lint passed'.PHP_EOL;\""
+		"lint:php": "@php bin/lint-php.php"
 	},
 	"minimum-stability": "stable",
 	"prefer-stable": true
