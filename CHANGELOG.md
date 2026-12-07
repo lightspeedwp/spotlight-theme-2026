@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `patterns/comments.php` and `assets/css/comments.css` — article comments are back (ZEN-72; they were left out of the redesign in LS-1728). Built with `core/comments`: a "Comments (N)" heading, approved comments oldest first with threaded replies, and the reply form, placed after the article navigation in `templates/single.html` (before "Recent stories", agreed with Zared). No Figma frame exists, so dates and text reuse the article header date and body styles, and form fields reuse the newsletter field style. A `render_block_core/comments-title` filter in `functions.php` prints the heading as "Comments (17)", since the core block can only print "17 responses". Two more filters title the form "Leave a comment" ("Reply to %s" when replying) and drop the Website field, and the submit button reuses the Republish article button values without its icon.
+- `assets/css/custom-related-posts.css` — the Custom Related Posts block now looks like the "More from Spotlight" callout (LS-4851, estimate 3453): grey box, heading, red chevron list and link styles, using the callout's values and only the plugin's output classes. The Figma 1px `neutral-300` border is added to both the block and the callout pattern from one shared rule. The chevron is the callout's own SVG path (`assets/icons/chevron-right.svg`). `tests/related-posts.spec.ts` covers the box, heading, links, chevron, the callout border and a screenshot baseline.
+- Post cards show the whole first paragraph (the bold intro) when a post's excerpt is empty, instead of WordPress's first 55 words (LS-4851). A `get_the_excerpt` filter in `functions.php` takes the first paragraph with text, skipping a leading image or caption; posts only, so page intro banners are unchanged. `core/post-excerpt` blocks without their own length now trim at 100 words instead of 55, so intros and longer manual excerpts (up to ~80 words on recent posts) show in full. `tests/excerpts.spec.ts` covers a 60-word manual excerpt and, locally, a fixture post with an empty excerpt.
 - `tests/comments.spec.ts` — eleven specs for ZEN-72 (placement, heading, threading, styles, lists inside comments, form title and fields, button, empty state, mobile overflow) plus a reply form screenshot baseline.
 
 ### Changed
@@ -42,7 +44,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ---
 
 ## [1.0.1] - 2026-11-11
-
 
 ### Added
 
