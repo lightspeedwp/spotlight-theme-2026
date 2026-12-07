@@ -952,6 +952,13 @@ function spotlight_theme_2026_enqueue_assets() {
 	);
 
 	wp_enqueue_style(
+		'spotlight-theme-2026-custom-related-posts',
+		get_theme_file_uri( 'assets/css/custom-related-posts.css' ),
+		array(),
+		spotlight_theme_2026_asset_version( 'assets/css/custom-related-posts.css' )
+	);
+
+	wp_enqueue_style(
 		'spotlight-theme-2026-comments',
 		get_theme_file_uri( 'assets/css/comments.css' ),
 		array(),
