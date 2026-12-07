@@ -18,6 +18,14 @@ export const URLS = {
 	articleWithComments: '/2017/12/17/state-prep-access-sa/',
 	/** Custom Related Posts block in its content, 3 hand-picked links (LS-4851). */
 	articleWithRelatedPosts: '/2025/02/14/no-clear-government-plan-yet-to-confront-us-aid-cuts/',
+	/** Search that lists post 33754 ("To make PIMART work…"), whose manual excerpt is 60 words. */
+	searchLongExcerpt: '/?s=PIMART',
+	/**
+	 * Local database only: tag archive for post 34136, a fixture with an empty excerpt,
+	 * a leading image and a 64-word bold intro (LS-4851). Created directly in the DB,
+	 * not via wp_insert_post, so no publish hooks (e.g. Bluesky) fire.
+	 */
+	localOnlyEmptyExcerptArchive: '/tag/pw-excerpt-fixture/',
 	/** Local database only: no article type, and a blockquote with a <cite>. */
 	localOnlyNoTypeArticle: '/2026/08/11/test/',
 } as const;

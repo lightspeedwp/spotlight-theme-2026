@@ -550,6 +550,69 @@ function spotlight_theme_2026_remove_comment_url_field( $fields ) {
 add_filter( 'comment_form_default_fields', 'spotlight_theme_2026_remove_comment_url_field' );
 
 /**
+ * Empty post excerpt → the article's whole first paragraph (LS-4851).
+ *
+ * Spotlight articles open with a bold intro paragraph, which editors use as
+ * the excerpt. Runs before core's wp_trim_excerpt(), which would otherwise
+ * build one from the first 55 words. Posts only: pages use their excerpt
+ * as the intro banner copy.
+ *
+ * @param string       $excerpt The post excerpt.
+ * @param WP_Post|null $post    The post.
+ * @return string
+ */
+function spotlight_theme_2026_excerpt_from_first_paragraph( $excerpt, $post = null ) {
+	$post = get_post( $post );
+
+	if ( '' !== trim( $excerpt ) || ! $post || 'post' !== $post->post_type ) {
+		return $excerpt;
+	}
+
+	if ( has_blocks( $post->post_content ) ) {
+		foreach ( parse_blocks( $post->post_content ) as $block ) {
+			if ( 'core/paragraph' === $block['blockName'] ) {
+				$text = trim( wp_strip_all_tags( $block['innerHTML'] ) );
+				if ( '' !== $text ) {
+					return $text;
+				}
+			}
+		}
+		return $excerpt;
+	}
+
+	// Classic content has no <p> tags until wpautop(); drop leading images and captions.
+	$html = wpautop( strip_shortcodes( $post->post_content ) );
+	if ( preg_match_all( '#<p[^>]*>(.*?)</p>#s', $html, $paragraphs ) ) {
+		foreach ( $paragraphs[1] as $paragraph ) {
+			$text = trim( wp_strip_all_tags( $paragraph ) );
+			if ( '' !== $text ) {
+				return $text;
+			}
+		}
+	}
+
+	return $excerpt;
+}
+add_filter( 'get_the_excerpt', 'spotlight_theme_2026_excerpt_from_first_paragraph', 5, 2 );
+
+/**
+ * Raises core/post-excerpt's default 55-word trim to 100 (LS-4851), so the
+ * whole intro paragraph shows in cards (they run 20–80 words). A block that
+ * sets its own excerptLength keeps it.
+ *
+ * @param array $parsed_block The block being rendered.
+ * @return array
+ */
+function spotlight_theme_2026_post_excerpt_length( $parsed_block ) {
+	if ( 'core/post-excerpt' === $parsed_block['blockName'] && ! isset( $parsed_block['attrs']['excerptLength'] ) ) {
+		$parsed_block['attrs']['excerptLength'] = 100;
+	}
+
+	return $parsed_block;
+}
+add_filter( 'render_block_data', 'spotlight_theme_2026_post_excerpt_length' );
+
+/**
  * Stops the CC Post Republisher modal script from pulling the block-editor
  * script stack onto every public page (ZEN-76).
  *
