@@ -308,14 +308,14 @@ function spotlight_theme_2026_homepage_sections() {
 
 	$sections['special-projects'] = array();
 	$used_projects                = array();
-	// Batches of 50, at most 10, until three distinct sub-projects are found.
-	for ( $batch = 1; $batch <= 10; $batch++ ) {
+	// Batches of 50 until three distinct sub-projects are found or posts run out.
+	for ( $batch = 1; ; $batch++ ) {
 		$candidates = get_posts(
 			$base + array(
 				'posts_per_page' => 50,
 				'paged'          => $batch,
 				'post__not_in'   => $shown,
-				'tax_query'      => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- posts in any Special Project; batched, max 500.
+				'tax_query'      => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- posts in any Special Project; batched, stops at three.
 					array(
 						'taxonomy' => 'special_project',
 						'operator' => 'EXISTS',
