@@ -308,26 +308,33 @@ function spotlight_theme_2026_homepage_sections() {
 
 	$sections['special-projects'] = array();
 	$used_projects                = array();
-	$candidates                   = get_posts(
-		$base + array(
-			'posts_per_page' => 50,
-			'post__not_in'   => $shown,
-			'tax_query'      => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- posts in any Special Project; capped at 50.
-				array(
-					'taxonomy' => 'special_project',
-					'operator' => 'EXISTS',
+	// Batches of 50, at most 10, until three distinct sub-projects are found.
+	for ( $batch = 1; $batch <= 10; $batch++ ) {
+		$candidates = get_posts(
+			$base + array(
+				'posts_per_page' => 50,
+				'paged'          => $batch,
+				'post__not_in'   => $shown,
+				'tax_query'      => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- posts in any Special Project; batched, max 500.
+					array(
+						'taxonomy' => 'special_project',
+						'operator' => 'EXISTS',
+					),
 				),
-			),
-		)
-	);
-	foreach ( $candidates as $post_id ) {
-		$projects = wp_get_post_terms( $post_id, 'special_project', array( 'fields' => 'ids' ) );
-		if ( is_wp_error( $projects ) || ! $projects || array_intersect( $projects, $used_projects ) ) {
-			continue;
+			)
+		);
+		foreach ( $candidates as $post_id ) {
+			$projects = wp_get_post_terms( $post_id, 'special_project', array( 'fields' => 'ids' ) );
+			if ( is_wp_error( $projects ) || ! $projects || array_intersect( $projects, $used_projects ) ) {
+				continue;
+			}
+			$sections['special-projects'][] = $post_id;
+			$used_projects                  = array_merge( $used_projects, $projects );
+			if ( 3 === count( $sections['special-projects'] ) ) {
+				break;
+			}
 		}
-		$sections['special-projects'][] = $post_id;
-		$used_projects                  = array_merge( $used_projects, $projects );
-		if ( 3 === count( $sections['special-projects'] ) ) {
+		if ( 3 === count( $sections['special-projects'] ) || count( $candidates ) < 50 ) {
 			break;
 		}
 	}

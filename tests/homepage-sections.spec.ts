@@ -15,6 +15,17 @@ async function links(page: Page, section: string) {
 		.evaluateAll((anchors) => anchors.map((a) => (a as HTMLAnchorElement).pathname));
 }
 
+// Each Special Projects story's sub-projects, one entry per term link (a story can have several).
+async function projectsPerStory(page: Page): Promise<string[][]> {
+	return page
+		.locator(`${SECTIONS.specialProjects} .wp-block-post`)
+		.evaluateAll((posts) =>
+			posts.map((post) =>
+				Array.from(post.querySelectorAll('.spotlight-badge a')).map((a) => new URL((a as HTMLAnchorElement).href).pathname)
+			)
+		);
+}
+
 test.describe('Home: section rules (LS-4851)', () => {
 	test.beforeEach(async ({ page }) => {
 		await go(page, URLS.home);
@@ -30,11 +41,11 @@ test.describe('Home: section rules (LS-4851)', () => {
 	});
 
 	test('LS-4851: Special Projects shows 3 articles, each from a different sub-project', async ({ page }) => {
-		const badges = await page
-			.locator(`${SECTIONS.specialProjects} .wp-block-post .spotlight-badge`)
-			.evaluateAll((els) => els.map((el) => el.textContent!.trim()));
-		expect(badges).toHaveLength(3);
-		expect(new Set(badges).size).toBe(3);
+		const projects = await projectsPerStory(page);
+		expect(projects).toHaveLength(3);
+		const all = projects.flat();
+		expect(all.length).toBeGreaterThanOrEqual(3);
+		expect(new Set(all).size).toBe(all.length);
 	});
 
 	test('LS-4851: Special Projects is newest first', async ({ page }) => {
@@ -60,10 +71,10 @@ test.describe('Home: section rules on mobile (LS-4851)', () => {
 			all.push(...(await links(page, section)));
 		}
 		expect(new Set(all).size).toBe(all.length);
-		const badges = await page
-			.locator(`${SECTIONS.specialProjects} .wp-block-post .spotlight-badge`)
-			.evaluateAll((els) => els.map((el) => el.textContent!.trim()));
-		expect(new Set(badges).size).toBe(3);
+		const projects = await projectsPerStory(page);
+		expect(projects).toHaveLength(3);
+		const flat = projects.flat();
+		expect(new Set(flat).size).toBe(flat.length);
 	});
 });
 
