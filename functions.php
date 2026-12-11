@@ -255,6 +255,175 @@ function spotlight_theme_2026_apply_taxonomy_query_tax_query( $query, $block ) {
 add_filter( 'query_loop_block_query_vars', 'spotlight_theme_2026_apply_taxonomy_query_tax_query', 10, 2 );
 
 /**
+ * Decides which posts each homepage section shows, so no post appears twice
+ * on the homepage (LS-4851, client request on ZEN-64).
+ *
+ * Priority: hero → Special Projects → Perspectives → Latest News; each
+ * section skips what a higher one already shows. Worked out once per
+ * request because the template renders Latest News before the sections
+ * it has to skip.
+ *
+ * - Hero: newest sticky post tagged "featured" (unchanged rule).
+ * - Special Projects: newest post of each of the 3 most recently active
+ *   sub-projects (special_project terms), never two from the same one.
+ * - Perspectives: newest 3 in the Perspectives category (and its children).
+ * - Latest News: newest 4 posts, sticky or not.
+ *
+ * @return array<string, int[]> Post IDs keyed by section.
+ */
+function spotlight_theme_2026_homepage_sections() {
+	static $sections = null;
+
+	if ( null !== $sections ) {
+		return $sections;
+	}
+
+	$base = array(
+		'post_type'           => 'post',
+		'post_status'         => 'publish',
+		'orderby'             => 'date',
+		'order'               => 'DESC',
+		'fields'              => 'ids',
+		'ignore_sticky_posts' => true,
+		'no_found_rows'       => true,
+	);
+
+	$shown    = array();
+	$sections = array();
+
+	$featured = get_term_by( 'slug', 'featured', 'post_tag' );
+	$sticky   = array_map( 'intval', (array) get_option( 'sticky_posts', array() ) );
+
+	$sections['hero'] = ( $featured instanceof WP_Term && $sticky )
+		? get_posts(
+			$base + array(
+				'post__in'       => $sticky,
+				'tag_id'         => $featured->term_id,
+				'posts_per_page' => 1,
+			)
+		)
+		: array();
+
+	$shown = $sections['hero'];
+
+	$sections['special-projects'] = array();
+	$used_projects                = array();
+	// Batches of 50 until three distinct sub-projects are found or posts run out.
+	for ( $batch = 1; ; $batch++ ) {
+		$candidates = get_posts(
+			$base + array(
+				'posts_per_page' => 50,
+				'paged'          => $batch,
+				'post__not_in'   => $shown,
+				'tax_query'      => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- posts in any Special Project; batched, stops at three.
+					array(
+						'taxonomy' => 'special_project',
+						'operator' => 'EXISTS',
+					),
+				),
+			)
+		);
+		foreach ( $candidates as $post_id ) {
+			$projects = wp_get_post_terms( $post_id, 'special_project', array( 'fields' => 'ids' ) );
+			if ( is_wp_error( $projects ) || ! $projects || array_intersect( $projects, $used_projects ) ) {
+				continue;
+			}
+			$sections['special-projects'][] = $post_id;
+			$used_projects                  = array_merge( $used_projects, $projects );
+			if ( 3 === count( $sections['special-projects'] ) ) {
+				break;
+			}
+		}
+		if ( 3 === count( $sections['special-projects'] ) || count( $candidates ) < 50 ) {
+			break;
+		}
+	}
+	$shown = array_merge( $shown, $sections['special-projects'] );
+
+	$perspectives             = get_term_by( 'slug', 'perspectives', 'category' );
+	$sections['perspectives'] = $perspectives instanceof WP_Term
+		? get_posts(
+			$base + array(
+				'posts_per_page' => 3,
+				'cat'            => $perspectives->term_id,
+				'post__not_in'   => $shown,
+			)
+		)
+		: array();
+
+	$shown = array_merge( $shown, $sections['perspectives'] );
+
+	$sections['latest-news'] = get_posts(
+		$base + array(
+			'posts_per_page' => 4,
+			'post__not_in'   => $shown, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- at most 7 IDs.
+		)
+	);
+
+	return $sections;
+}
+
+/**
+ * Tags the homepage query block being rendered with its section, read back
+ * by spotlight_theme_2026_apply_homepage_section() (same relay as the
+ * taxonomy queries above). Homepage only: the same namespaces are reused on
+ * other templates, such as the Special Projects page.
+ *
+ * @param array $parsed_block The block being rendered.
+ * @return array
+ */
+function spotlight_theme_2026_resolve_homepage_section( $parsed_block ) {
+	if ( 'core/query' !== $parsed_block['blockName'] ) {
+		return $parsed_block;
+	}
+
+	$map = array(
+		'spotlight/hero-lead-story'                  => 'hero',
+		'spotlight/taxonomy-query/special_project'   => 'special-projects',
+		'spotlight/term-query/category/perspectives' => 'perspectives',
+		'spotlight/homepage/latest-news'             => 'latest-news',
+	);
+
+	$namespace = $parsed_block['attrs']['namespace'] ?? '';
+
+	$GLOBALS['spotlight_pending_homepage_section'] = ( is_front_page() && isset( $map[ $namespace ] ) )
+		? $map[ $namespace ]
+		: null;
+
+	return $parsed_block;
+}
+add_filter( 'render_block_data', 'spotlight_theme_2026_resolve_homepage_section' );
+
+/**
+ * Makes a homepage section show exactly the posts chosen by
+ * spotlight_theme_2026_homepage_sections(). Runs after the term and
+ * taxonomy filters above.
+ *
+ * @param array    $query WP_Query args being built for this query loop.
+ * @param WP_Block $block The query loop block instance.
+ * @return array
+ */
+function spotlight_theme_2026_apply_homepage_section( $query, $block ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- $block is part of the query_loop_block_query_vars filter signature.
+	$section = $GLOBALS['spotlight_pending_homepage_section'] ?? null;
+
+	if ( ! $section ) {
+		return $query;
+	}
+
+	$ids = spotlight_theme_2026_homepage_sections()[ $section ] ?? array();
+
+	unset( $query['tax_query'], $query['tag_id'], $query['cat'], $query['post__not_in'], $query['offset'] );
+
+	$query['post__in']            = $ids ? $ids : array( 0 );
+	$query['orderby']             = 'post__in';
+	$query['posts_per_page']      = max( 1, count( $ids ) );
+	$query['ignore_sticky_posts'] = true;
+
+	return $query;
+}
+add_filter( 'query_loop_block_query_vars', 'spotlight_theme_2026_apply_homepage_section', 20, 2 );
+
+/**
  * Resolves a topic-band tile's target category into its real name, link,
  * and post count at render time.
  *
