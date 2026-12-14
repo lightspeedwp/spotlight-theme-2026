@@ -13,12 +13,14 @@ test.describe('Spotlight Podcasts category archive (LS-4880)', () => {
 		await expect(page.locator('body')).toHaveClass(/category-podcasts/);
 	});
 
+	// The card label shows only the Yoast primary category, so check the
+	// post's assigned categories through the post_class() on each <li>.
 	test('LS-4880: lists only Spotlight Podcasts posts', async ({ page }) => {
 		await go(page, URLS.podcasts);
-		const cards = page.locator('.post-listing-query .story-card-editorial');
-		test.skip((await cards.count()) === 0, 'Needs at least one Spotlight Podcasts post.');
-		for (const card of await cards.all()) {
-			await expect(card.locator('.wp-block-post-terms a', { hasText: 'Spotlight Podcasts' })).toHaveCount(1);
+		const posts = page.locator('.post-listing-query li.wp-block-post');
+		test.skip((await posts.count()) === 0, 'Needs at least one Spotlight Podcasts post.');
+		for (const post of await posts.all()) {
+			await expect(post).toHaveClass(/\bcategory-podcasts\b/);
 		}
 	});
 
