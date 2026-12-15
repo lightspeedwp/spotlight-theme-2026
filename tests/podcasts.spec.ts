@@ -40,7 +40,13 @@ test.describe('Spotlight Podcasts category archive (LS-4880)', () => {
 		test(`LS-4880: ${name} redirects to /podcasts/`, async ({ page }) => {
 			const response = await go(page, url);
 			expect(response?.status()).toBe(200);
-			expect(response?.request().redirectedFrom()).not.toBeNull();
+			// Walk back to the first request of the redirect chain.
+			let original = response?.request().redirectedFrom() ?? null;
+			expect(original).not.toBeNull();
+			while (original?.redirectedFrom()) {
+				original = original.redirectedFrom();
+			}
+			expect((await original?.response())?.status()).toBe(301);
 			await expect(page).toHaveURL(new RegExp(`${URLS.podcasts}$`));
 		});
 	}
