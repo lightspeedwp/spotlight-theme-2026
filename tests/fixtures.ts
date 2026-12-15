@@ -6,6 +6,12 @@ export const URLS = {
 	latestNews: '/latest-news/',
 	specialProjects: '/special-projects/',
 	contact: '/contact-us/',
+	/** "Spotlight Podcasts" category archive (LS-4880). */
+	podcasts: '/podcasts/',
+	/** Old podcast page URL; 301-redirects to /podcasts/ (LS-4880). */
+	oldPodcastPage: '/podcast/',
+	/** Old Seriously Simple Podcasting episode URL; 301-redirects to /podcasts/ (LS-4880). */
+	oldPodcastEpisode: '/podcast/episode-2-life-esidimeni-revisited/',
 	/** "News & Features", post ID 33263, one <h2>, no blockquotes. */
 	article: '/2026/07/01/in-the-spotlight-what-is-in-sas-vaccination-schedule-and-how-does-it-measure-up/',
 	/** Post ID 33875: 5 blockquotes, no <cite>, News & Features. Redirects to the permalink. */
