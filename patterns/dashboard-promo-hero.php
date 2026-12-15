@@ -41,7 +41,7 @@
 			<!-- /wp:heading -->
 
 			<!-- wp:paragraph {"textColor":"neutral-700","fontSize":"100","style":{"spacing":{"margin":{"top":"var:preset|spacing|10"}}}} -->
-			<p class="has-neutral-700-color has-text-color has-100-font-size" style="margin-top:var(--wp--preset--spacing--10)"><?php echo esc_html__( 'Live indicators, province breakdowns and downloadable data.', 'spotlight-theme-2026' ); ?></p>
+			<p class="has-neutral-700-color has-text-color has-100-font-size" style="margin-top:var(--wp--preset--spacing--10)"><?php echo esc_html__( 'Key indicators, province breakdowns and downloadable graphs.', 'spotlight-theme-2026' ); ?></p>
 			<!-- /wp:paragraph -->
 		</div>
 		<!-- /wp:column -->

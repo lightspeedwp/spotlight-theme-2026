@@ -1,0 +1,74 @@
+/*
+ * Custom Related Posts block (plugin output) styled like the "More from
+ * Spotlight" callout, patterns/related-coverage-callout.php (LS-4851), plus
+ * the Figma border both share.
+ * Values mirror that pattern's block attributes; only the plugin's output
+ * classes are targeted, so content markup and editor workflow stay the same.
+ * theme.json heading/link/list styles use zero-specificity :where(), so one
+ * class is enough to win without !important.
+ */
+.crp-list-container {
+	background-color: var(--wp--preset--color--neutral-200);
+	border-radius: var(--wp--preset--border-radius--200);
+	padding: var(--wp--preset--spacing--20);
+}
+
+/*
+ * Figma's 1px neutral-300 border, shared by the callout pattern and the
+ * plugin block. Real CSS, not a border block attribute: a hand-typed one
+ * doesn't byte-match the style engine output (same as newsletter-signup.css).
+ */
+.related-coverage-callout,
+.crp-list-container {
+	border: 1px solid var(--wp--preset--color--neutral-300);
+}
+
+.crp-list-container .crp-list-title {
+	margin: 0 0 var(--wp--preset--spacing--20);
+	color: var(--wp--preset--color--accent-700);
+	font-family: var(--wp--preset--font-family--heading);
+	font-size: var(--wp--preset--font-size--400);
+	font-weight: 500;
+	line-height: var(--wp--custom--line-height--heading);
+	letter-spacing: 0.3px;
+}
+
+.crp-list-container .crp-list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--10);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.crp-list-container .crp-list-item {
+	display: flex;
+	align-items: center;
+	gap: var(--wp--preset--spacing--10);
+}
+
+/* Same chevron as the callout (assets/icons/chevron-right.svg), in brand-500. */
+.crp-list-container .crp-list-item::before {
+	content: "";
+	flex: 0 0 8px;
+	width: 8px;
+	height: 12px;
+	background-color: var(--wp--preset--color--brand-500);
+	mask: url("../icons/chevron-right.svg") left center / 7px 12px no-repeat;
+	-webkit-mask: url("../icons/chevron-right.svg") left center / 7px 12px no-repeat;
+}
+
+.crp-list-container .crp-list-item-title a {
+	color: var(--wp--preset--color--accent-500);
+	font-family: var(--wp--preset--font-family--body);
+	font-size: var(--wp--preset--font-size--200);
+	font-weight: 600;
+	line-height: var(--wp--custom--line-height--heading);
+	text-decoration: none;
+}
+
+.crp-list-container .crp-list-item-title a:hover,
+.crp-list-container .crp-list-item-title a:focus-visible {
+	color: var(--wp--preset--color--brand-500);
+}

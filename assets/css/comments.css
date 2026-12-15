@@ -1,0 +1,127 @@
+/*
+ * Article comments (patterns/comments.php, ZEN-72). No Figma frame: list
+ * spacing follows the article-nav divider, and form fields mirror the
+ * newsletter field in newsletter-signup.css. The submit button reuses the
+ * Republish Article button values (see the end of this file).
+ */
+.article-comments {
+	border-top: 1px solid var(--wp--preset--color--neutral-300);
+	padding-top: var(--wp--preset--spacing--30);
+}
+
+/*
+ * Block comment-template nests replies in a plain <ol> directly inside the
+ * parent li.comment. Rules target only those comment nodes, so lists an
+ * administrator writes inside a comment keep their normal styling.
+ */
+.article-comments__list,
+.article-comments__list li.comment > ol {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.article-comments__list li.comment {
+	padding-block: var(--wp--preset--spacing--30);
+	border-bottom: 1px solid var(--wp--preset--color--neutral-300);
+}
+
+/* Replies sit indented under their parent, marked by a left rule. */
+.article-comments__list li.comment > ol {
+	margin-top: var(--wp--preset--spacing--30);
+	padding-left: var(--wp--preset--spacing--30);
+	border-left: 2px solid var(--wp--preset--color--neutral-300);
+}
+
+.article-comments__list li.comment > ol > li.comment:last-child {
+	border-bottom: 0;
+	padding-bottom: 0;
+}
+
+/* Core's comment-template CSS strips every <ol> inside comments; restore lists written in a comment. */
+.article-comments .wp-block-comment-content ol {
+	list-style: decimal;
+}
+
+.article-comments .wp-block-comment-content ul {
+	list-style: disc;
+}
+
+.article-comments__item .wp-block-comment-content p {
+	margin-block: 0 var(--wp--preset--spacing--10);
+}
+
+.article-comments .wp-block-comment-reply-link a,
+.article-comments .wp-block-comment-edit-link a {
+	color: var(--wp--preset--color--accent-500);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.article-comments .wp-block-comment-reply-link a:hover,
+.article-comments .wp-block-comment-edit-link a:hover,
+.article-comments .wp-block-comment-reply-link a:focus-visible,
+.article-comments .wp-block-comment-edit-link a:focus-visible {
+	color: var(--wp--preset--color--accent-600);
+	text-decoration: underline;
+}
+
+/* Reply form. */
+.article-comments__form .comment-reply-title {
+	font-size: var(--wp--preset--font-size--400);
+	font-weight: var(--wp--custom--font-weight--medium);
+	color: var(--wp--preset--color--accent-500);
+}
+
+.article-comments__form label {
+	display: block;
+	margin-bottom: var(--wp--preset--spacing--5);
+	font-size: var(--wp--preset--font-size--200);
+	font-weight: 600;
+	color: var(--wp--preset--color--neutral-700);
+}
+
+.article-comments__form .comment-form-cookies-consent label {
+	display: inline;
+	font-weight: 400;
+}
+
+.article-comments__form input[type="text"],
+.article-comments__form input[type="email"],
+.article-comments__form input[type="url"],
+.article-comments__form textarea {
+	width: 100%;
+	box-sizing: border-box;
+	background-color: var(--wp--preset--color--base);
+	border: 1px solid var(--wp--preset--color--neutral-400);
+	border-radius: var(--wp--preset--border-radius--200);
+	padding: var(--wp--preset--spacing--20) var(--wp--preset--spacing--30);
+	font-family: var(--wp--preset--font-family--body);
+	font-size: var(--wp--preset--font-size--200);
+}
+
+.article-comments__form input:focus-visible,
+.article-comments__form textarea:focus-visible {
+	outline: 2px solid var(--wp--preset--color--accent-500);
+	outline-offset: 1px;
+}
+
+/*
+ * Submit button: same values as the Republish Article button
+ * (styles/blocks/button/republish-article.json), without its icon.
+ */
+.article-comments__form .form-submit .wp-element-button {
+	background-color: var(--wp--preset--color--accent-500);
+	color: var(--wp--preset--color--base);
+	border: none;
+	border-radius: var(--wp--preset--border-radius--200);
+	padding: var(--wp--preset--spacing--10) var(--wp--preset--spacing--20);
+	font-size: var(--wp--preset--font-size--200);
+	font-weight: var(--wp--custom--font-weight--semi-bold);
+	cursor: pointer;
+}
+
+.article-comments__form .form-submit .wp-element-button:hover,
+.article-comments__form .form-submit .wp-element-button:focus-visible {
+	background-color: var(--wp--preset--color--accent-600);
+}

@@ -6,12 +6,32 @@ export const URLS = {
 	latestNews: '/latest-news/',
 	specialProjects: '/special-projects/',
 	contact: '/contact-us/',
+	/** "Spotlight Podcasts" category archive (LS-4880). */
+	podcasts: '/podcasts/',
+	/** Old podcast page URL; 301-redirects to /podcasts/ (LS-4880). */
+	oldPodcastPage: '/podcast/',
+	/** Old Seriously Simple Podcasting episode URL; 301-redirects to /podcasts/ (LS-4880). */
+	oldPodcastEpisode: '/podcast/episode-2-life-esidimeni-revisited/',
 	/** "News & Features", post ID 33263, one <h2>, no blockquotes. */
 	article: '/2026/07/01/in-the-spotlight-what-is-in-sas-vaccination-schedule-and-how-does-it-measure-up/',
 	/** Post ID 33875: 5 blockquotes, no <cite>, News & Features. Redirects to the permalink. */
 	articleWithQuotes: '/?p=33875',
 	/** Post ID 33791: article type "Comment & Analysis". */
 	articleCommentAnalysis: '/?p=33791',
+	/** Client's cropped-image example (ZEN-64): 4:3 featured image, in every environment. */
+	articleLandscapeImage: '/2026/06/08/abba-mallum-the-nigerian-oncologist-helping-to-fight-cancer-in-kzn-and-across-africa/',
+	/** Post ID 5982: 17 approved comments, 3 of them threaded replies (ZEN-72). */
+	articleWithComments: '/2017/12/17/state-prep-access-sa/',
+	/** Custom Related Posts block in its content, 3 hand-picked links (LS-4851). */
+	articleWithRelatedPosts: '/2025/02/14/no-clear-government-plan-yet-to-confront-us-aid-cuts/',
+	/** Search that lists post 33754 ("To make PIMART work…"), whose manual excerpt is 60 words. */
+	searchLongExcerpt: '/?s=PIMART',
+	/**
+	 * Local database only: tag archive for post 34136, a fixture with an empty excerpt,
+	 * a leading image and a 64-word bold intro (LS-4851). Created directly in the DB,
+	 * not via wp_insert_post, so no publish hooks (e.g. Bluesky) fire.
+	 */
+	localOnlyEmptyExcerptArchive: '/tag/pw-excerpt-fixture/',
 	/** Local database only: no article type, and a blockquote with a <cite>. */
 	localOnlyNoTypeArticle: '/2026/08/11/test/',
 } as const;

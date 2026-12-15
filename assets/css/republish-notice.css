@@ -31,8 +31,11 @@
 	border: none;
 	border-radius: var(--wp--preset--border-radius--200);
 	padding: var(--wp--preset--spacing--10) var(--wp--preset--spacing--20);
+	/* A <button> doesn't inherit the page font, so set the theme's explicitly. */
+	font-family: var(--wp--preset--font-family--body);
 	font-size: var(--wp--preset--font-size--200);
 	font-weight: var(--wp--custom--font-weight--semi-bold);
+	line-height: var(--wp--custom--line-height--body, 1.5);
 	cursor: pointer;
 }
 

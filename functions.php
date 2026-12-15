@@ -255,6 +255,175 @@ function spotlight_theme_2026_apply_taxonomy_query_tax_query( $query, $block ) {
 add_filter( 'query_loop_block_query_vars', 'spotlight_theme_2026_apply_taxonomy_query_tax_query', 10, 2 );
 
 /**
+ * Decides which posts each homepage section shows, so no post appears twice
+ * on the homepage (LS-4851, client request on ZEN-64).
+ *
+ * Priority: hero → Special Projects → Perspectives → Latest News; each
+ * section skips what a higher one already shows. Worked out once per
+ * request because the template renders Latest News before the sections
+ * it has to skip.
+ *
+ * - Hero: newest sticky post tagged "featured" (unchanged rule).
+ * - Special Projects: newest post of each of the 3 most recently active
+ *   sub-projects (special_project terms), never two from the same one.
+ * - Perspectives: newest 3 in the Perspectives category (and its children).
+ * - Latest News: newest 4 posts, sticky or not.
+ *
+ * @return array<string, int[]> Post IDs keyed by section.
+ */
+function spotlight_theme_2026_homepage_sections() {
+	static $sections = null;
+
+	if ( null !== $sections ) {
+		return $sections;
+	}
+
+	$base = array(
+		'post_type'           => 'post',
+		'post_status'         => 'publish',
+		'orderby'             => 'date',
+		'order'               => 'DESC',
+		'fields'              => 'ids',
+		'ignore_sticky_posts' => true,
+		'no_found_rows'       => true,
+	);
+
+	$shown    = array();
+	$sections = array();
+
+	$featured = get_term_by( 'slug', 'featured', 'post_tag' );
+	$sticky   = array_map( 'intval', (array) get_option( 'sticky_posts', array() ) );
+
+	$sections['hero'] = ( $featured instanceof WP_Term && $sticky )
+		? get_posts(
+			$base + array(
+				'post__in'       => $sticky,
+				'tag_id'         => $featured->term_id,
+				'posts_per_page' => 1,
+			)
+		)
+		: array();
+
+	$shown = $sections['hero'];
+
+	$sections['special-projects'] = array();
+	$used_projects                = array();
+	// Batches of 50 until three distinct sub-projects are found or posts run out.
+	for ( $batch = 1; ; $batch++ ) {
+		$candidates = get_posts(
+			$base + array(
+				'posts_per_page' => 50,
+				'paged'          => $batch,
+				'post__not_in'   => $shown,
+				'tax_query'      => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- posts in any Special Project; batched, stops at three.
+					array(
+						'taxonomy' => 'special_project',
+						'operator' => 'EXISTS',
+					),
+				),
+			)
+		);
+		foreach ( $candidates as $post_id ) {
+			$projects = wp_get_post_terms( $post_id, 'special_project', array( 'fields' => 'ids' ) );
+			if ( is_wp_error( $projects ) || ! $projects || array_intersect( $projects, $used_projects ) ) {
+				continue;
+			}
+			$sections['special-projects'][] = $post_id;
+			$used_projects                  = array_merge( $used_projects, $projects );
+			if ( 3 === count( $sections['special-projects'] ) ) {
+				break;
+			}
+		}
+		if ( 3 === count( $sections['special-projects'] ) || count( $candidates ) < 50 ) {
+			break;
+		}
+	}
+	$shown = array_merge( $shown, $sections['special-projects'] );
+
+	$perspectives             = get_term_by( 'slug', 'perspectives', 'category' );
+	$sections['perspectives'] = $perspectives instanceof WP_Term
+		? get_posts(
+			$base + array(
+				'posts_per_page' => 3,
+				'cat'            => $perspectives->term_id,
+				'post__not_in'   => $shown,
+			)
+		)
+		: array();
+
+	$shown = array_merge( $shown, $sections['perspectives'] );
+
+	$sections['latest-news'] = get_posts(
+		$base + array(
+			'posts_per_page' => 4,
+			'post__not_in'   => $shown, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- at most 7 IDs.
+		)
+	);
+
+	return $sections;
+}
+
+/**
+ * Tags the homepage query block being rendered with its section, read back
+ * by spotlight_theme_2026_apply_homepage_section() (same relay as the
+ * taxonomy queries above). Homepage only: the same namespaces are reused on
+ * other templates, such as the Special Projects page.
+ *
+ * @param array $parsed_block The block being rendered.
+ * @return array
+ */
+function spotlight_theme_2026_resolve_homepage_section( $parsed_block ) {
+	if ( 'core/query' !== $parsed_block['blockName'] ) {
+		return $parsed_block;
+	}
+
+	$map = array(
+		'spotlight/hero-lead-story'                  => 'hero',
+		'spotlight/taxonomy-query/special_project'   => 'special-projects',
+		'spotlight/term-query/category/perspectives' => 'perspectives',
+		'spotlight/homepage/latest-news'             => 'latest-news',
+	);
+
+	$namespace = $parsed_block['attrs']['namespace'] ?? '';
+
+	$GLOBALS['spotlight_pending_homepage_section'] = ( is_front_page() && isset( $map[ $namespace ] ) )
+		? $map[ $namespace ]
+		: null;
+
+	return $parsed_block;
+}
+add_filter( 'render_block_data', 'spotlight_theme_2026_resolve_homepage_section' );
+
+/**
+ * Makes a homepage section show exactly the posts chosen by
+ * spotlight_theme_2026_homepage_sections(). Runs after the term and
+ * taxonomy filters above.
+ *
+ * @param array    $query WP_Query args being built for this query loop.
+ * @param WP_Block $block The query loop block instance.
+ * @return array
+ */
+function spotlight_theme_2026_apply_homepage_section( $query, $block ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- $block is part of the query_loop_block_query_vars filter signature.
+	$section = $GLOBALS['spotlight_pending_homepage_section'] ?? null;
+
+	if ( ! $section ) {
+		return $query;
+	}
+
+	$ids = spotlight_theme_2026_homepage_sections()[ $section ] ?? array();
+
+	unset( $query['tax_query'], $query['tag_id'], $query['cat'], $query['post__not_in'], $query['offset'] );
+
+	$query['post__in']            = $ids ? $ids : array( 0 );
+	$query['orderby']             = 'post__in';
+	$query['posts_per_page']      = max( 1, count( $ids ) );
+	$query['ignore_sticky_posts'] = true;
+
+	return $query;
+}
+add_filter( 'query_loop_block_query_vars', 'spotlight_theme_2026_apply_homepage_section', 20, 2 );
+
+/**
  * Resolves a topic-band tile's target category into its real name, link,
  * and post count at render time.
  *
@@ -487,6 +656,157 @@ function spotlight_theme_2026_suppress_inline_republish_block() {
 	return '';
 }
 add_filter( 'render_block_cc/post-republisher', 'spotlight_theme_2026_suppress_inline_republish_block' );
+
+/**
+ * Shows the comments heading as "Comments (17)" (agreed with Zared, ZEN-72).
+ *
+ * The core comments title block can only print "17 responses", so this swaps the
+ * heading text and keeps the block's tag, classes and styles. The block
+ * already renders nothing when a post has no comments.
+ *
+ * @param string $block_content Rendered block HTML.
+ * @return string
+ */
+function spotlight_theme_2026_comments_title_with_count( $block_content ) {
+	if ( '' === trim( $block_content ) ) {
+		return $block_content;
+	}
+
+	$title = sprintf(
+		/* translators: %s: Number of approved comments. */
+		__( 'Comments (%s)', 'spotlight-theme-2026' ),
+		number_format_i18n( get_comments_number() )
+	);
+
+	return preg_replace_callback(
+		'#(<h[1-6][^>]*>).*?(</h[1-6]>)#s',
+		static function ( $matches ) use ( $title ) {
+			return $matches[1] . esc_html( $title ) . $matches[2];
+		},
+		$block_content,
+		1
+	);
+}
+add_filter( 'render_block_core/comments-title', 'spotlight_theme_2026_comments_title_with_count' );
+
+/**
+ * Comment form wording (ZEN-72): "Leave a comment" / "Reply to %s".
+ *
+ * @param array $defaults comment_form() defaults.
+ * @return array
+ */
+function spotlight_theme_2026_comment_form_titles( $defaults ) {
+	$defaults['title_reply'] = __( 'Leave a comment', 'spotlight-theme-2026' );
+	/* translators: %s: Name of the comment author being replied to. */
+	$defaults['title_reply_to'] = __( 'Reply to %s', 'spotlight-theme-2026' );
+
+	return $defaults;
+}
+add_filter( 'comment_form_defaults', 'spotlight_theme_2026_comment_form_titles' );
+
+/**
+ * Drops the Website field from the comment form (ZEN-72): it adds nothing
+ * on a news site and is the field spam bots fill with links.
+ *
+ * @param array $fields Default comment form fields.
+ * @return array
+ */
+function spotlight_theme_2026_remove_comment_url_field( $fields ) {
+	unset( $fields['url'] );
+
+	return $fields;
+}
+add_filter( 'comment_form_default_fields', 'spotlight_theme_2026_remove_comment_url_field' );
+
+/**
+ * Empty post excerpt → the article's whole first paragraph (LS-4851).
+ *
+ * Spotlight articles open with a bold intro paragraph, which editors use as
+ * the excerpt. Runs before core's wp_trim_excerpt(), which would otherwise
+ * build one from the first 55 words. Posts only: pages use their excerpt
+ * as the intro banner copy.
+ *
+ * @param string       $excerpt The post excerpt.
+ * @param WP_Post|null $post    The post.
+ * @return string
+ */
+function spotlight_theme_2026_excerpt_from_first_paragraph( $excerpt, $post = null ) {
+	$post = get_post( $post );
+
+	if ( '' !== trim( $excerpt ) || ! $post || 'post' !== $post->post_type ) {
+		return $excerpt;
+	}
+
+	if ( has_blocks( $post->post_content ) ) {
+		$text = spotlight_theme_2026_first_paragraph_text( parse_blocks( $post->post_content ) );
+		return '' !== $text ? $text : $excerpt;
+	}
+
+	// Classic content has no <p> tags until wpautop(); drop leading images and captions.
+	$html = wpautop( strip_shortcodes( $post->post_content ) );
+	if ( preg_match_all( '#<p(?:\s[^>]*)?>(.*?)</p>#s', $html, $paragraphs ) ) {
+		foreach ( $paragraphs[1] as $paragraph ) {
+			$text = spotlight_theme_2026_visible_text( $paragraph );
+			if ( '' !== $text ) {
+				return $text;
+			}
+		}
+	}
+
+	return $excerpt;
+}
+add_filter( 'get_the_excerpt', 'spotlight_theme_2026_excerpt_from_first_paragraph', 5, 2 );
+
+/**
+ * First paragraph with visible text, in document order, including paragraphs
+ * nested in Groups, Columns and other container blocks.
+ *
+ * @param array $blocks Parsed blocks.
+ * @return string Empty when none has text.
+ */
+function spotlight_theme_2026_first_paragraph_text( $blocks ) {
+	foreach ( $blocks as $block ) {
+		if ( 'core/paragraph' === $block['blockName'] ) {
+			$text = spotlight_theme_2026_visible_text( $block['innerHTML'] );
+		} else {
+			$text = spotlight_theme_2026_first_paragraph_text( $block['innerBlocks'] ?? array() );
+		}
+		if ( '' !== $text ) {
+			return $text;
+		}
+	}
+	return '';
+}
+
+/**
+ * Paragraph text without tags; empty when only whitespace remains (any
+ * Unicode space, &nbsp;, &emsp;, zero-width space).
+ *
+ * @param string $html Paragraph HTML.
+ * @return string
+ */
+function spotlight_theme_2026_visible_text( $html ) {
+	$text    = trim( wp_strip_all_tags( $html ) );
+	$visible = preg_replace( '/[\s\p{Z}\x{200B}\x{FEFF}]+/u', '', html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+	return '' !== (string) $visible ? $text : '';
+}
+
+/**
+ * Raises core/post-excerpt's default 55-word trim to 100 (LS-4851), so the
+ * whole intro paragraph shows in cards (they run 20–80 words). A block that
+ * sets its own excerptLength keeps it.
+ *
+ * @param array $parsed_block The block being rendered.
+ * @return array
+ */
+function spotlight_theme_2026_post_excerpt_length( $parsed_block ) {
+	if ( 'core/post-excerpt' === $parsed_block['blockName'] && ! isset( $parsed_block['attrs']['excerptLength'] ) ) {
+		$parsed_block['attrs']['excerptLength'] = 100;
+	}
+
+	return $parsed_block;
+}
+add_filter( 'render_block_data', 'spotlight_theme_2026_post_excerpt_length' );
 
 /**
  * Stops the CC Post Republisher modal script from pulling the block-editor
@@ -888,6 +1208,20 @@ function spotlight_theme_2026_enqueue_assets() {
 		get_theme_file_uri( 'assets/css/article-header.css' ),
 		array(),
 		spotlight_theme_2026_asset_version( 'assets/css/article-header.css' )
+	);
+
+	wp_enqueue_style(
+		'spotlight-theme-2026-custom-related-posts',
+		get_theme_file_uri( 'assets/css/custom-related-posts.css' ),
+		array(),
+		spotlight_theme_2026_asset_version( 'assets/css/custom-related-posts.css' )
+	);
+
+	wp_enqueue_style(
+		'spotlight-theme-2026-comments',
+		get_theme_file_uri( 'assets/css/comments.css' ),
+		array(),
+		spotlight_theme_2026_asset_version( 'assets/css/comments.css' )
 	);
 
 	wp_enqueue_style(
