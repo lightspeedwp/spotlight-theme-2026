@@ -738,22 +738,15 @@ function spotlight_theme_2026_excerpt_from_first_paragraph( $excerpt, $post = nu
 	}
 
 	if ( has_blocks( $post->post_content ) ) {
-		foreach ( parse_blocks( $post->post_content ) as $block ) {
-			if ( 'core/paragraph' === $block['blockName'] ) {
-				$text = trim( wp_strip_all_tags( $block['innerHTML'] ) );
-				if ( '' !== $text ) {
-					return $text;
-				}
-			}
-		}
-		return $excerpt;
+		$text = spotlight_theme_2026_first_paragraph_text( parse_blocks( $post->post_content ) );
+		return '' !== $text ? $text : $excerpt;
 	}
 
 	// Classic content has no <p> tags until wpautop(); drop leading images and captions.
 	$html = wpautop( strip_shortcodes( $post->post_content ) );
-	if ( preg_match_all( '#<p[^>]*>(.*?)</p>#s', $html, $paragraphs ) ) {
+	if ( preg_match_all( '#<p(?:\s[^>]*)?>(.*?)</p>#s', $html, $paragraphs ) ) {
 		foreach ( $paragraphs[1] as $paragraph ) {
-			$text = trim( wp_strip_all_tags( $paragraph ) );
+			$text = spotlight_theme_2026_visible_text( $paragraph );
 			if ( '' !== $text ) {
 				return $text;
 			}
@@ -763,6 +756,39 @@ function spotlight_theme_2026_excerpt_from_first_paragraph( $excerpt, $post = nu
 	return $excerpt;
 }
 add_filter( 'get_the_excerpt', 'spotlight_theme_2026_excerpt_from_first_paragraph', 5, 2 );
+
+/**
+ * First paragraph with visible text, in document order, including paragraphs
+ * nested in Groups, Columns and other container blocks.
+ *
+ * @param array $blocks Parsed blocks.
+ * @return string Empty when none has text.
+ */
+function spotlight_theme_2026_first_paragraph_text( $blocks ) {
+	foreach ( $blocks as $block ) {
+		if ( 'core/paragraph' === $block['blockName'] ) {
+			$text = spotlight_theme_2026_visible_text( $block['innerHTML'] );
+		} else {
+			$text = spotlight_theme_2026_first_paragraph_text( $block['innerBlocks'] ?? array() );
+		}
+		if ( '' !== $text ) {
+			return $text;
+		}
+	}
+	return '';
+}
+
+/**
+ * Paragraph text without tags; empty when only spaces or &nbsp; remain.
+ *
+ * @param string $html Paragraph HTML.
+ * @return string
+ */
+function spotlight_theme_2026_visible_text( $html ) {
+	$text    = trim( wp_strip_all_tags( $html ) );
+	$visible = trim( str_replace( "\xC2\xA0", ' ', html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) );
+	return '' !== $visible ? $text : '';
+}
 
 /**
  * Raises core/post-excerpt's default 55-word trim to 100 (LS-4851), so the
