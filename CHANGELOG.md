@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [1.0.4] - 2026-12-15
+
 ### Added
 
 - `patterns/comments.php` and `assets/css/comments.css` — article comments are back (ZEN-72; they were left out of the redesign in LS-1728). Built with `core/comments`: a "Comments (N)" heading, approved comments oldest first with threaded replies, and the reply form, placed after the article navigation in `templates/single.html` (before "Recent stories", agreed with Zared). No Figma frame exists, so dates and text reuse the article header date and body styles, and form fields reuse the newsletter field style. A `render_block_core/comments-title` filter in `functions.php` prints the heading as "Comments (17)", since the core block can only print "17 responses". Two more filters title the form "Leave a comment" ("Reply to %s" when replying) and drop the Website field, and the submit button reuses the Republish article button values without its icon.
@@ -25,7 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The "Republish article" button (`assets/css/republish-notice.css`) now uses the theme font (Source Sans 3) and line height; it was rendering in the browser's default Arial because a `<button>` doesn't inherit the page font.
 - The dashboards card in the archive and listing headers (`patterns/dashboard-promo-hero.php`) now reads "Key indicators, province breakdowns and downloadable graphs.", the wording the client set in the live `archive` Site Editor copy, so it isn't lost when that copy is reset.
 - Regenerated three screenshot baselines (`article-header-image`, `article-header-meta`, `home-dashboard-promo-cards`) with the site logo loading: they were made on a local database whose logo image was missing, which shifted everything below the header and made them fail on staging.
-- Release note: WordPress caches the theme's pattern list until the theme version changes, so the release that ships `patterns/comments.php` must bump the version (1.0.4), or live never registers the new pattern (found on staging after PR #32, fixed there by the 1.0.2 bump).
+- Theme version 1.0.4 in `style.css`, `readme.txt` and `package.json`. WordPress caches the theme's pattern list until the theme version changes, so this bump is what makes live register the new `patterns/comments.php`.
 
 ---
 
@@ -179,5 +183,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-[Unreleased]: https://github.com/lightspeedwp/spotlight-theme-2026/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/lightspeedwp/spotlight-theme-2026/compare/v1.0.4...HEAD
+[1.0.4]: https://github.com/lightspeedwp/spotlight-theme-2026/compare/v1.0.3...v1.0.4
 [1.0.0]: https://github.com/lightspeedwp/spotlight-theme-2026/releases/tag/v1.0.0
