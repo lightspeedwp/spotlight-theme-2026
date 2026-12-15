@@ -779,15 +779,16 @@ function spotlight_theme_2026_first_paragraph_text( $blocks ) {
 }
 
 /**
- * Paragraph text without tags; empty when only spaces or &nbsp; remain.
+ * Paragraph text without tags; empty when only whitespace remains (any
+ * Unicode space, &nbsp;, &emsp;, zero-width space).
  *
  * @param string $html Paragraph HTML.
  * @return string
  */
 function spotlight_theme_2026_visible_text( $html ) {
 	$text    = trim( wp_strip_all_tags( $html ) );
-	$visible = trim( str_replace( "\xC2\xA0", ' ', html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) );
-	return '' !== $visible ? $text : '';
+	$visible = preg_replace( '/[\s\p{Z}\x{200B}\x{FEFF}]+/u', '', html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+	return '' !== (string) $visible ? $text : '';
 }
 
 /**
