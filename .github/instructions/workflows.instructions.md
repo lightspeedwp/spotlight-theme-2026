@@ -28,7 +28,7 @@ GitHub Actions workflows in `.github/workflows/` handle:
 - Do not add unnecessary steps to workflows.
 - Keep workflows focused — one concern per workflow where practical.
 - Cache `node_modules` and `vendor/` to improve run times.
-- Use pinned action versions (e.g. `actions/checkout@v4`).
+- Pin actions to a full commit SHA with a version comment (e.g. `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1`).
 - Do not store secrets in workflow files — use GitHub Secrets.
 - Do not add Docker, Playwright, Storybook, or other heavy tooling unless explicitly justified.
 
